@@ -1,0 +1,41 @@
+# captured 2026-12-10 03:31:11 CST
+## hardware
+Apple M3 Pro
+hw.ncpu: 11
+hw.perflevel0.physicalcpu: 5
+hw.perflevel1.physicalcpu: 6
+hw.memsize: 19327352832
+hw.perflevel0.l2cachesize: 16777216
+hw.perflevel1.l2cachesize: 4194304
+hw.cachelinesize: 128
+hw.pagesize: 16384
+## os
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+Darwin <hostname>.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:06:24 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6030 arm64
+## toolchain
+Apple clang version 16.0.0 (clang-1600.0.26.4)
+Target: arm64-apple-darwin27.0.0
+Xcode 16.1
+Build version 16B40
+llvm-profdata
+Apple LLVM version 16.0.0
+Python 3.12.9
+git version 2.46.0
+## power
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=30081123)	62%; discharging; 2:19 remaining present: true
+ Sleep On Power Button 1
+ hibernatefile        /var/vm/sleepimage
+ networkoversleep     0
+ disksleep            10
+ sleep                1 (sleep prevented by powerd)
+ displaysleep         20
+ lowpowermode         1
+## disk
+/dev/disk3s5   460Gi   420Gi    16Gi    97%    4.0M  167M    2%   /System/Volumes/Data
+## background PostgreSQL (user's own instance, not touched)
+645 /Library/PostgreSQL/17/bin/postgres -D /Library/PostgreSQL/17/data
+## load
+ 3:31  up 2 days, 12:25, 3 users, load averages: 10.65 13.26 9.84

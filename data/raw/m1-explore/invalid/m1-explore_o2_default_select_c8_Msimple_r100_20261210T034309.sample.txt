@@ -1,0 +1,258 @@
+Analysis of sampling postgres (pid 71970) every 1 millisecond
+Process:         postgres [71970]
+Path:            /Users/USER/Documents/*/postgres
+Load Address:    0x104e80000
+Identifier:      postgres
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  postgres [71930]
+Target Type:     live task
+
+Date/Time:       2026-12-10 03:43:16.176 +0800
+Launch Time:     2026-12-10 03:43:15.047 +0800
+OS Version:      macOS 27.0.1 (26A434)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         7808K
+Physical footprint (peak):  7808K
+Idle exit:                  untracked
+----
+
+Call graph:
+    7037 Thread_707244   DispatchQueue_1: com.apple.main-thread  (serial)
+      7037 start  (in dyld) + 6688  [0x19f8d7e80]
+        7037 main  (in postgres) + 832  [0x105065394]
+          7037 PostmasterMain  (in postgres) + 3360  [0x105131108]
+            7037 ServerLoop  (in postgres) + 5992  [0x1051334f8]
+              7037 postmaster_child_launch  (in postgres) + 312  [0x10512f144]
+                7037 BackendMain  (in postgres) + 80  [0x1051c3d1c]
+                  7023 PostgresMain  (in postgres) + 1200  [0x1051c7a64]
+                  + 7003 exec_simple_query  (in postgres) + 1484  [0x1051ca6e0]
+                  + ! 7003 PortalRun  (in postgres) + 472  [0x1051cb4bc]
+                  + !   7003 PortalRunSelect  (in postgres) + 224  [0x1051cb7fc]
+                  + !     7002 standard_ExecutorRun  (in postgres) + 288  [0x10501a2a8]
+                  + !     : 6996 ExecResult  (in postgres) + 292  [0x10504625c]
+                  + !     : | 6996 ExecInterpExpr  (in postgres) + 1200  [0x105012428]
+                  + !     : |   6995 pg_sleep  (in postgres) + 128  [0x105252498]
+                  + !     : |   + 6994 WaitLatch  (in postgres) + 124  [0x1051a25c8]
+                  + !     : |   + ! 6993 WaitEventSetWait  (in postgres) + 404  [0x1051acae0]
+                  + !     : |   + ! : 6993 kevent  (in libsystem_kernel.dylib) + 8  [0x19fc6efcc]
+                  + !     : |   + ! 1 WaitEventSetWait  (in postgres) + 404  [0x1051acae0]
+                  + !     : |   + 1 WaitLatch  (in postgres) + 124  [0x1051a25c8]
+                  + !     : |   1 pg_sleep  (in postgres) + 148  [0x1052524ac]
+                  + !     : |     1 GetCurrentTimestamp  (in postgres) + 4  [0x1052b0bc8]
+                  + !     : 6 ExecScan  (in postgres) + 336  [0x105022f2c]
+                  + !     :   6 FunctionNext  (in postgres) + 92  [0x105032a34]
+                  + !     :     6 ExecMakeTableFunctionResult  (in postgres) + 848  [0x1050225ec]
+                  + !     :       3 pg_stat_get_activity  (in postgres) + 164  [0x10527a590]
+                  + !     :       + 3 tuplestore_putvalues  (in postgres) + 60  [0x10532ce74]
+                  + !     :       +   3 heap_form_minimal_tuple  (in postgres) + 368  [0x104e91b34]
+                  + !     :       +     3 fill_val  (in postgres) + 4,80,...  [0x104e8fa80,0x104e8facc,...]
+                  + !     :       1 pg_stat_get_activity  (in postgres) + 56  [0x10527a524]
+                  + !     :       + 1 pgstat_fetch_stat_numbackends  (in postgres) + 12  [0x1051dc6c0]
+                  + !     :       +   1 pgstat_read_current_status  (in postgres) + 360  [0x1051dc5a8]
+                  + !     :       +     1 _platform_strcpy  (in libsystem_platform.dylib) + 536  [0x19fcb5028]
+                  + !     :       1 pg_stat_get_activity  (in postgres) + 832  [0x10527a82c]
+                  + !     :       + 1 cstring_to_text  (in postgres) + 64  [0x1052cdbc8]
+                  + !     :       +   1 _platform_memmove  (in libsystem_platform.dylib) + 420  [0x19fcb7f04]
+                  + !     :       1 pg_stat_get_activity  (in postgres) + 1488  [0x10527aabc]
+                  + !     :         1 cstring_to_text  (in postgres) + 24  [0x1052cdba0]
+                  + !     :           1 _platform_strlen  (in libsystem_platform.dylib) + 64  [0x19fcb4b80]
+                  + !     1 standard_ExecutorRun  (in postgres) + 340  [0x10501a2dc]
+                  + !       1 printtup  (in postgres) + 136  [0x104e92d00]
+                  + !         1 palloc0  (in postgres) + 128  [0x10531edc0]
+                  + !           1 _platform_memset  (in libsystem_platform.dylib) + 160  [0x19fcb7b30]
+                  + 13 exec_simple_query  (in postgres) + 1088  [0x1051ca554]
+                  + ! 13 pg_rewrite_query  (in postgres) + 152  [0x1051c6258]
+                  + !   13 QueryRewrite  (in postgres) + 92  [0x1051783e0]
+                  + !     12 fireRIRrules  (in postgres) + 856  [0x10517a780]
+                  + !     : 12 AcquireRewriteLocks  (in postgres) + 244  [0x1051774e8]
+                  + !     :   12 get_rte_attribute_is_dropped  (in postgres) + 288  [0x104f8cef8]
+                  + !     :     12 get_expr_result_tupdesc  (in postgres) + 36  [0x1052fe5d0]
+                  + !     :       11 internal_get_result_type  (in postgres) + 92  [0x1052fd9ac]
+                  + !     :       | 11 build_function_result_tupdesc_t  (in postgres) + 188  [0x1052ff4cc]
+                  + !     :       |   5 build_function_result_tupdesc_d  (in postgres) + 488  [0x1052ff6d0]
+                  + !     :       |   + 2 TupleDescInitEntry  (in postgres) + 100  [0x104e9b508]
+                  + !     :       |   + ! 2 namestrcpy  (in postgres) + 16  [0x1052596c4]
+                  + !     :       |   + !   1 _platform_strncpy  (in libsystem_platform.dylib) + 1024  [0x19fcb6098]
+                  + !     :       |   + !   : 1 _platform_memset  (in libsystem_platform.dylib) + 200  [0x19fcb7b58]
+                  + !     :       |   + !   1 _platform_strncpy  (in libsystem_platform.dylib) + 1016  [0x19fcb6090]
+                  + !     :       |   + 1 SearchCatCacheInternal  (in postgres) + 656  [0x1052dd310]
+                  + !     :       |   + 1 TupleDescInitEntry  (in postgres) + 252  [0x104e9b5a0]
+                  + !     :       |   + ! 1 SearchCatCacheInternal  (in postgres) + 392  [0x1052dd208]
+                  + !     :       |   + 1 TupleDescInitEntry  (in postgres) + 340  [0x104e9b5f8]
+                  + !     :       |   +   1 populate_compact_attribute  (in postgres) + 248  [0x104e9a038]
+                  + !     :       |   4 build_function_result_tupdesc_d  (in postgres) + 384  [0x1052ff668]
+                  + !     :       |   + 3 text_to_cstring  (in postgres) + 28,80,...  [0x1052cdc48,0x1052cdc7c,...]
+                  + !     :       |   + 1 text_to_cstring  (in postgres) + 120  [0x1052cdca4]
+                  + !     :       |   +   1 palloc  (in postgres) + 20  [0x10531ed34]
+                  + !     :       |   2 build_function_result_tupdesc_d  (in postgres) + 244  [0x1052ff5dc]
+                  + !     :       |     2 deconstruct_array  (in postgres) + 392,540  [0x1051f7178,0x1051f720c]
+                  + !     :       1 internal_get_result_type  (in postgres) + 64  [0x1052fd990]
+                  + !     :         1 SearchCatCacheInternal  (in postgres) + 392  [0x1052dd208]
+                  + !     1 fireRIRrules  (in postgres) + 836  [0x10517a76c]
+                  + !       1 _copyQuery  (in postgres) + 264  [0x105069aec]
+                  + !         1 list_copy_deep  (in postgres) + 140  [0x10507ccbc]
+                  + !           1 _copyTargetEntry  (in postgres) + 24  [0x10506981c]
+                  + !             1 palloc0  (in postgres) + 128  [0x10531edc0]
+                  + !               1 _platform_memset  (in libsystem_platform.dylib) + 176  [0x19fcb7b40]
+                  + 6 exec_simple_query  (in postgres) + 1144  [0x1051ca58c]
+                  + ! 6 pg_plan_query  (in postgres) + 124  [0x1051c649c]
+                  + !   6 planner  (in postgres) + 36  [0x1050f1628]
+                  + !     4 standard_planner  (in postgres) + 328  [0x1050f1790]
+                  + !     : 2 subquery_planner  (in postgres) + 344  [0x1050f1d70]
+                  + !     : | 2 pull_up_subqueries  (in postgres) + 36  [0x10510140c]
+                  + !     : |   2 pull_up_subqueries_recurse  (in postgres) + 288  [0x105101540]
+                  + !     : |     2 pull_up_subqueries_recurse  (in postgres) + 460  [0x1051015ec]
+                  + !     : |       2 _copyQuery  (in postgres) + 196  [0x105069aa8]
+                  + !     : |         2 list_copy_deep  (in postgres) + 140  [0x10507ccbc]
+                  + !     : |           1 _copyRangeTblEntry  (in postgres) + 56  [0x10506a970]
+                  + !     : |           + 1 _copyAlias  (in postgres) + 60  [0x105067fcc]
+                  + !     : |           +   1 list_copy_deep  (in postgres) + 140  [0x10507ccbc]
+                  + !     : |           +     1 _copyString  (in postgres) + 48  [0x1050725fc]
+                  + !     : |           +       1 pstrdup  (in postgres) + 32  [0x10531f3e8]
+                  + !     : |           +         1 _platform_strlen  (in libsystem_platform.dylib) + 56  [0x19fcb4b78]
+                  + !     : |           1 _copyRangeTblEntry  (in postgres) + 164  [0x10506a9dc]
+                  + !     : |             1 list_copy_deep  (in postgres) + 140  [0x10507ccbc]
+                  + !     : |               1 _copyVar  (in postgres) + 24  [0x105068208]
+                  + !     : |                 1 palloc0  (in postgres) + 60  [0x10531ed7c]
+                  + !     : 1 subquery_planner  (in postgres) + 1348  [0x1050f215c]
+                  + !     : | 1 preprocess_expression  (in postgres) + 128  [0x1050f2954]
+                  + !     : |   1 eval_const_expressions  (in postgres) + 60  [0x105109894]
+                  + !     : |     1 expression_tree_mutator_impl  (in postgres) + 480  [0x10507fa4c]
+                  + !     : |       1 expression_tree_mutator_impl  (in postgres) + 1968  [0x10508001c]
+                  + !     : |         1 eval_const_expressions_mutator  (in postgres) + 1428  [0x105109e34]
+                  + !     : |           1 simplify_function  (in postgres) + 152  [0x10510c1a0]
+                  + !     : |             1 expression_tree_mutator_impl  (in postgres) + 480  [0x10507fa4c]
+                  + !     : |               1 eval_const_expressions_mutator  (in postgres) + 1428  [0x105109e34]
+                  + !     : |                 1 simplify_function  (in postgres) + 704  [0x10510c3c8]
+                  + !     : |                   1 evaluate_expr  (in postgres) + 144  [0x10510b16c]
+                  + !     : |                     1 ExecInterpExpr  (in postgres) + 1200  [0x105012428]
+                  + !     : |                       1 numeric_float8  (in postgres) + 108  [0x10526c290]
+                  + !     : |                         1 DirectFunctionCall1Coll  (in postgres) + 76  [0x1052fb520]
+                  + !     : |                           1 float8in  (in postgres) + 36  [0x10520fc0c]
+                  + !     : |                             1 float8in_internal  (in postgres) + 152  [0x10520fcb0]
+                  + !     : |                               1 strtod  (in libsystem_c.dylib) + 0  [0x19fb5abcc]
+                  + !     : 1 subquery_planner  (in postgres) + 2972  [0x1050f27b4]
+                  + !     :   1 grouping_planner  (in postgres) + 4412  [0x1050f3c18]
+                  + !     :     1 query_planner  (in postgres) + 288  [0x1050f1474]
+                  + !     :       1 remove_useless_outer_joins  (in postgres) + 288  [0x1050e47d0]
+                  + !     :         1 bms_get_singleton_member  (in postgres) + 60  [0x1050660a8]
+                  + !     1 standard_planner  (in postgres) + 56  [0x1050f1680]
+                  + !     : 1 palloc0  (in postgres) + 128  [0x10531edc0]
+                  + !     :   1 _platform_memset  (in libsystem_platform.dylib) + 140  [0x19fcb7b1c]
+                  + !     1 standard_planner  (in postgres) + 908  [0x1050f19d4]
+                  + !       1 set_plan_references  (in postgres) + 336  [0x1050f9424]
+                  + !         1 set_plan_refs  (in postgres) + 184  [0x1050f96bc]
+                  + !           1 fix_scan_expr  (in postgres) + 120  [0x1050faf30]
+                  + !             1 expression_tree_walker_impl  (in postgres) + 304  [0x10507f17c]
+                  + !               1 expression_tree_walker_impl  (in postgres) + 180  [0x10507f100]
+                  + !                 1 expression_tree_walker_impl  (in postgres) + 304  [0x10507f17c]
+                  + !                   1 fix_scan_expr_walker  (in postgres) + 36  [0x1050fcaf4]
+                  + !                     1 fix_expr_common  (in postgres) + 196  [0x1050fab68]
+                  + 1 exec_simple_query  (in postgres) + 880  [0x1051ca484]
+                  +   1 GetTransactionSnapshot  (in postgres) + 480  [0x10532dcd4]
+                  13 PostgresMain  (in postgres) + 1880  [0x1051c7d0c]
+                  + 13 pq_getbyte  (in postgres) + 40  [0x105062e7c]
+                  +   13 pq_recvbuf  (in postgres) + 180  [0x105062f5c]
+                  +     13 secure_read  (in postgres) + 292  [0x10505c09c]
+                  +       13 WaitEventSetWait  (in postgres) + 404  [0x1051acae0]
+                  +         13 kevent  (in libsystem_kernel.dylib) + 8  [0x19fc6efcc]
+                  1 PostgresMain  (in postgres) + 1792  [0x1051c7cb4]
+                    1 ReadyForQuery  (in postgres) + 108  [0x1051c5098]
+                      1 socket_flush  (in postgres) + 88  [0x105063dac]
+                        1 internal_flush_buffer  (in postgres) + 116  [0x105063fec]
+                          1 secure_write  (in postgres) + 44  [0x10505c168]
+                            1 ProcessClientWriteInterrupt  (in postgres) + 140  [0x1051c5d94]
+
+Total number in stack (recursive counted multiple, when >=5):
+
+Sort by top of stack, same collapsed (when >= 5):
+        kevent  (in libsystem_kernel.dylib)        7006
+
+Binary Images:
+       0x104e80000 -        0x1055ef81f +postgres (0) <E37445CA-8DD0-3319-AC87-423DB4E3605B> /Users/*/Documents/*/postgres
+       0x19f824000 -        0x19f8735f7  libobjc.A.dylib (973.1) <C0680DF6-9900-3C29-A071-95A031686EF8> /usr/lib/libobjc.A.dylib
+       0x19f874000 -        0x19f87e23f  libsharedcache.dylib (0) <BBF95357-BEBF-3D89-8900-2BBB14A667C5> /usr/lib/libsharedcache.dylib
+       0x19f87f000 -        0x19f8a5d3b  libdyld.dylib (27062) <62863BCA-DD60-3D32-A9DB-89099BA6F3D7> /usr/lib/system/libdyld.dylib
+       0x19f8a6000 -        0x19f9656e3  dyld (1.0.0 - 27062) <D341DDCB-7969-3A9C-8E03-0CF4751398A9> /usr/lib/dyld
+       0x19f966000 -        0x19f96901f  libsystem_blocks.dylib (98.1) <6F304731-D95D-3501-B4AD-F2934F7F2446> /usr/lib/system/libsystem_blocks.dylib
+       0x19f96a000 -        0x19f9bf0df  libxpc.dylib (3298.1.1) <0791121F-B5FC-3F84-BF04-115E86D2D882> /usr/lib/system/libxpc.dylib
+       0x19f9c0000 -        0x19f9dfc13  libsystem_trace.dylib (1966.1.1) <B48A8E3E-A12A-3342-8321-428B555E965E> /usr/lib/system/libsystem_trace.dylib
+       0x19f9e0000 -        0x19fa94f27  libcorecrypto.dylib (2109.0.22) <807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A> /usr/lib/system/libcorecrypto.dylib
+       0x19fa95000 -        0x19faeac5f  libsystem_malloc.dylib (886.0.8) <2339CB57-FE5A-3154-A206-A76059C749EB> /usr/lib/system/libsystem_malloc.dylib
+       0x19faeb000 -        0x19fb3119f  libdispatch.dylib (1605.0.2) <022BF08F-0B3A-3225-9E65-16D1553CE90D> /usr/lib/system/libdispatch.dylib
+       0x19fb32000 -        0x19fb34d2b  libsystem_featureflags.dylib (108) <20C1CAB2-1F13-3426-8146-9CAE9FF2A33D> /usr/lib/system/libsystem_featureflags.dylib
+       0x19fb35000 -        0x19fbb7ca3  libsystem_c.dylib (1786.0.3) <FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE> /usr/lib/system/libsystem_c.dylib
+       0x19fbb8000 -        0x19fc4d033  libc++.1.dylib (2200.27) <1E9BA4AA-B5DA-3CF3-80AC-4B880049573F> /usr/lib/libc++.1.dylib
+       0x19fc4e000 -        0x19fc67eff  libc++abi.dylib (2200.27) <A21743EE-6E1C-3E74-97EA-7AF793DE4BDF> /usr/lib/libc++abi.dylib
+       0x19fc68000 -        0x19fca69ab  libsystem_kernel.dylib (13432.1.9) <F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05> /usr/lib/system/libsystem_kernel.dylib
+       0x19fca7000 -        0x19fcb391b  libsystem_pthread.dylib (553.0.1) <5A1828C3-CBC2-3B85-BD07-C8ED10021A41> /usr/lib/system/libsystem_pthread.dylib
+       0x19fcb4000 -        0x19fcbd4f3  libsystem_platform.dylib (402.0.1.0.1) <080E4444-A0FB-3913-9756-4E470015F32F> /usr/lib/system/libsystem_platform.dylib
+       0x19fcbe000 -        0x19fcec903  libsystem_info.dylib (603) <BC387AEB-1CEF-3513-92D7-D7F913596711> /usr/lib/system/libsystem_info.dylib
+       0x1a3e16000 -        0x1a3e1fb13  libsystem_darwin.dylib (1786.0.3) <4E66C888-993C-3E6A-A8DA-A949C01C5B67> /usr/lib/system/libsystem_darwin.dylib
+       0x1a4270000 -        0x1a4281b8b  libsystem_notify.dylib (368) <58FD36D8-37A7-311C-80F2-8E64DD8710CF> /usr/lib/system/libsystem_notify.dylib
+       0x1a63cd000 -        0x1a63e7d93  libsystem_networkextension.dylib (2340.1.2) <22E1D190-486F-324F-ABA4-F36AB841BFE9> /usr/lib/system/libsystem_networkextension.dylib
+       0x1a6475000 -        0x1a648c247  libsystem_asl.dylib (409) <B4D449B7-A821-3A9A-8019-E917B291F10A> /usr/lib/system/libsystem_asl.dylib
+       0x1a7420000 -        0x1a7420f2f  libobjcMsgSend.dylib (973.1) <41179EDE-DC97-3BBE-8848-6400D12C1436> /usr/lib/objc/libobjcMsgSend.dylib
+       0x1a856c000 -        0x1a8573edf  libsystem_symptoms.dylib (2394.0.4) <60EE7884-9F4E-3184-A6AC-FA40A7A0297D> /usr/lib/system/libsystem_symptoms.dylib
+       0x1ac904000 -        0x1ac93eaeb  libsystem_containermanager.dylib (833.0.8.0.1) <08A57205-555D-3792-8931-9D5B585AF326> /usr/lib/system/libsystem_containermanager.dylib
+       0x1adf57000 -        0x1adf5b317  libsystem_configuration.dylib (1446) <F3EB66A7-7A24-3AE5-B6E8-9A37BB00F119> /usr/lib/system/libsystem_configuration.dylib
+       0x1adf5c000 -        0x1adf62e03  libsystem_sandbox.dylib (3051.0.52) <1E892B56-092E-3832-BDE3-DCE356D7A4FA> /usr/lib/system/libsystem_sandbox.dylib
+       0x1af420000 -        0x1af420f2f  libobjcMsgSend1.dylib (973.1) <B40D9B2A-E1EE-37ED-8004-711A1F263DE1> /usr/lib/objc/libobjcMsgSend1.dylib
+       0x1afb40000 -        0x1afb42f93  libquarantine.dylib (217.0.4) <7FD4AE22-86EF-382B-83F5-ADF9336C1160> /usr/lib/system/libquarantine.dylib
+       0x1b0252000 -        0x1b02581e7  libsystem_coreservices.dylib (203) <57248E07-11A5-3857-918E-4A3A63B69FE8> /usr/lib/system/libsystem_coreservices.dylib
+       0x1b080b000 -        0x1b0819b87  libz.1.dylib (105) <09881E57-159D-3E5F-B9EB-B708249AC31E> /usr/lib/libz.1.dylib
+       0x1b081a000 -        0x1b0857b27  libsystem_m.dylib (3326.0.1) <A3FB340F-3ED5-30F4-8B64-9D5860F64D35> /usr/lib/system/libsystem_m.dylib
+       0x1b0859000 -        0x1b085c4f7  libmacho.dylib (27062) <50DEADEC-3E99-3519-AFC3-4A3FEB3F14C3> /usr/lib/system/libmacho.dylib
+       0x1b0876000 -        0x1b0882707  libcommonCrypto.dylib (600041) <41C99F45-C5E6-39DB-B1F2-A1BEA9D242A4> /usr/lib/system/libcommonCrypto.dylib
+       0x1b0883000 -        0x1b088cc87  libunwind.dylib (2200.5) <3070AB81-B082-39E8-8A00-EF88DDE9AC47> /usr/lib/system/libunwind.dylib
+       0x1b0894000 -        0x1b089e7eb  libcopyfile.dylib (260.0.3) <72D95AF9-BF5E-3A84-81A6-BCC5BDB99857> /usr/lib/system/libcopyfile.dylib
+       0x1b089f000 -        0x1b08a28bf  libcompiler_rt.dylib (103.4) <DFB5CE7F-A36E-36AA-BECE-1392D3D43607> /usr/lib/system/libcompiler_rt.dylib
+       0x1b08a3000 -        0x1b08a8077  libsystem_collections.dylib (1786.0.3) <1E8022D4-5A37-3A7A-8936-603E6FA88358> /usr/lib/system/libsystem_collections.dylib
+       0x1b08a9000 -        0x1b08abf1f  libsystem_secinit.dylib (182) <DE037464-4C5D-3E96-A33F-2A4557CC6A20> /usr/lib/system/libsystem_secinit.dylib
+       0x1b08ac000 -        0x1b08ae97f  libremovefile.dylib (96) <E6E6DFCF-6B2C-3F30-A59D-816CAB1190CE> /usr/lib/system/libremovefile.dylib
+       0x1b08af000 -        0x1b08afe27  libkeymgr.dylib (31) <5EC997EF-3ADA-360B-9FCD-5F940C83FA4E> /usr/lib/system/libkeymgr.dylib
+       0x1b08b0000 -        0x1b08b8af7  libsystem_dnssd.dylib (3111.0.5.0.1) <DE22096F-1E5B-3D6E-8164-771582DD6391> /usr/lib/system/libsystem_dnssd.dylib
+       0x1b08b9000 -        0x1b08bdf1b  libcache.dylib (95) <80BAE197-E285-3F6E-A1EE-B77FE37D7E5D> /usr/lib/system/libcache.dylib
+       0x1b08be000 -        0x1b08bf8f3  libSystem.B.dylib (1359) <4FDC9AA6-B344-37FE-B8C6-A4C94A038F57> /usr/lib/libSystem.B.dylib
+       0x1b7420000 -        0x1b7420f2f  libobjcMsgSend2.dylib (973.1) <BD27A84B-C9AE-3282-BBEA-3B6119837B5A> /usr/lib/objc/libobjcMsgSend2.dylib
+       0x1bf420000 -        0x1bf420f2f  libobjcMsgSend3.dylib (973.1) <C0860D68-DDFC-3BD7-8B06-DB0645CBBED4> /usr/lib/objc/libobjcMsgSend3.dylib
+       0x1c7420000 -        0x1c7420f2f  libobjcMsgSend4.dylib (973.1) <A6153BF5-622B-3B01-81B6-F64A365EF613> /usr/lib/objc/libobjcMsgSend4.dylib
+       0x1cf420000 -        0x1cf420f2f  libobjcMsgSend5.dylib (973.1) <3913A71C-B29A-3AEA-820B-BEC40AC1861A> /usr/lib/objc/libobjcMsgSend5.dylib
+       0x1d7420000 -        0x1d7420f2f  libobjcMsgSend6.dylib (973.1) <9BC523A3-E167-3F6C-8CAE-0F3EBA671791> /usr/lib/objc/libobjcMsgSend6.dylib
+       0x1df420000 -        0x1df420f2f  libobjcMsgSend7.dylib (973.1) <248B7BCE-5B4C-34C7-A340-43D5228628C5> /usr/lib/objc/libobjcMsgSend7.dylib
+       0x1e7420000 -        0x1e7420f2f  libobjcMsgSend8.dylib (973.1) <3E041BAD-A8E8-3069-B741-78CD1A45B176> /usr/lib/objc/libobjcMsgSend8.dylib
+       0x1ef420000 -        0x1ef420f2f  libobjcMsgSend9.dylib (973.1) <34A67969-21A0-39D6-BB81-8FDA5A2409DB> /usr/lib/objc/libobjcMsgSend9.dylib
+       0x1f7420000 -        0x1f7420f2f  libobjcMsgSend10.dylib (973.1) <678186C0-8EAD-3B35-8CBB-00285B41E4A0> /usr/lib/objc/libobjcMsgSend10.dylib
+       0x1ff420000 -        0x1ff420f2f  libobjcMsgSend11.dylib (973.1) <E05CB08C-E956-36FA-8967-AE8E346A8D2C> /usr/lib/objc/libobjcMsgSend11.dylib
+       0x227420000 -        0x227420f2f  libobjcMsgSend12.dylib (973.1) <10AB03AA-FF1F-3FDC-9DFB-BFC40042C501> /usr/lib/objc/libobjcMsgSend12.dylib
+       0x22f420000 -        0x22f420f2f  libobjcMsgSend13.dylib (973.1) <ABF53427-FA6F-3D0D-8F9D-7AD795CA5C92> /usr/lib/objc/libobjcMsgSend13.dylib
+       0x237420000 -        0x237420f2f  libobjcMsgSend14.dylib (973.1) <9A844C46-A6DA-34D4-8EBF-2AD775C30684> /usr/lib/objc/libobjcMsgSend14.dylib
+       0x23f420000 -        0x23f420f2f  libobjcMsgSend15.dylib (973.1) <7C995666-2B2D-3284-AA0A-EBF7C922838E> /usr/lib/objc/libobjcMsgSend15.dylib
+       0x247420000 -        0x247420f2f  libobjcMsgSend16.dylib (973.1) <B6C0E14B-53AE-3E22-9ED5-1729C49F46F2> /usr/lib/objc/libobjcMsgSend16.dylib
+       0x24f420000 -        0x24f420f2f  libobjcMsgSend17.dylib (973.1) <07B4CF85-251B-301B-832B-20B315A59E19> /usr/lib/objc/libobjcMsgSend17.dylib
+       0x257420000 -        0x257420f2f  libobjcMsgSend18.dylib (973.1) <43E575B7-04DB-3999-A633-1A3B638BA6E3> /usr/lib/objc/libobjcMsgSend18.dylib
+       0x25f420000 -        0x25f420f2f  libobjcMsgSend19.dylib (973.1) <736F4D85-76F7-3B28-8D87-C07E8F7A0EF4> /usr/lib/objc/libobjcMsgSend19.dylib
+       0x267420000 -        0x267420f2f  libobjcMsgSend20.dylib (973.1) <74E67C8B-6BCA-3184-A18E-A97F370052C6> /usr/lib/objc/libobjcMsgSend20.dylib
+       0x26f420000 -        0x26f420f2f  libobjcMsgSend21.dylib (973.1) <CC0D732F-98E7-3888-9E15-70984DA2FB04> /usr/lib/objc/libobjcMsgSend21.dylib
+       0x277420000 -        0x277420f2f  libobjcMsgSend22.dylib (973.1) <85A60286-5DE3-32BA-B18C-2A498B065C88> /usr/lib/objc/libobjcMsgSend22.dylib
+       0x27f420000 -        0x27f420f2f  libobjcMsgSend23.dylib (973.1) <5452A0D2-6B19-39BE-ADDD-80B7BCDE3A98> /usr/lib/objc/libobjcMsgSend23.dylib
+       0x287420000 -        0x287420f2f  libobjcMsgSend24.dylib (973.1) <94BBF2D6-722B-350D-8557-4D25A8E8D53A> /usr/lib/objc/libobjcMsgSend24.dylib
+       0x28f420000 -        0x28f420f2f  libobjcMsgSend25.dylib (973.1) <35481387-5A8E-3AE4-86A6-94CEB3CC8726> /usr/lib/objc/libobjcMsgSend25.dylib
+       0x2a7420000 -        0x2a7420f2f  libobjcMsgSend26.dylib (973.1) <9E0C8664-E7F4-39D1-AAFC-BD92B255E4E8> /usr/lib/objc/libobjcMsgSend26.dylib
+       0x2af420000 -        0x2af420f2f  libobjcMsgSend27.dylib (973.1) <FD424935-55A9-3650-955A-EED3441A1D19> /usr/lib/objc/libobjcMsgSend27.dylib
+       0x2b7420000 -        0x2b7420f2f  libobjcMsgSend28.dylib (973.1) <09BA7B97-7DF7-3C7F-932A-B6847662FC49> /usr/lib/objc/libobjcMsgSend28.dylib
+       0x2bf420000 -        0x2bf420f2f  libobjcMsgSend29.dylib (973.1) <36D5BA3F-2139-30B0-8558-556764BE9813> /usr/lib/objc/libobjcMsgSend29.dylib
+       0x2c7420000 -        0x2c7420f2f  libobjcMsgSend30.dylib (973.1) <9F05564A-9D12-372C-98FC-E9F0E6BE4F04> /usr/lib/objc/libobjcMsgSend30.dylib
+       0x2cc13a000 -        0x2cc140fe5  libRosetta.dylib (385) <E359944B-D230-33F9-A04E-0C3B17C3326E> /usr/lib/libRosetta.dylib
+       0x2ccb29000 -        0x2ccb2c75b  libsystem_darwindirectory.dylib (129.0.1) <61264923-2AA5-3658-B8C4-550C71E9D4B3> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x2ccb2d000 -        0x2ccb37d9b  libsystem_eligibility.dylib (446.1.3) <EDDE8E9C-A2CF-3931-BBB3-321CB852EB30> /usr/lib/system/libsystem_eligibility.dylib
+       0x2ccb38000 -        0x2ccb4142b  libsystem_sanitizers.dylib (32) <7138ED99-7AA0-34EA-B35B-20EF6ADB1EED> /usr/lib/system/libsystem_sanitizers.dylib
+       0x2ccb42000 -        0x2ccb42a13  libsystem_trial.dylib (511) <6AE48824-EC44-3A8C-B501-BE57DBE892E7> /usr/lib/system/libsystem_trial.dylib
+       0x2cf420000 -        0x2cf420f2f  libobjcMsgSend31.dylib (973.1) <0985E20F-78C3-3466-A2B2-DBB95F7104A3> /usr/lib/objc/libobjcMsgSend31.dylib
+       0x2d7420000 -        0x2d7420f2f  libobjcMsgSend32.dylib (973.1) <0D309D58-D576-3E5D-AD4B-6D55AB491702> /usr/lib/objc/libobjcMsgSend32.dylib
+       0x2df420000 -        0x2df420f2f  libobjcMsgSend33.dylib (973.1) <346E0484-48FA-369B-8A64-93B5F5341CFE> /usr/lib/objc/libobjcMsgSend33.dylib
+       0x2e7420000 -        0x2e7420f2f  libobjcMsgSend34.dylib (973.1) <6A31F809-BCBE-3E01-A367-E91FDACCE324> /usr/lib/objc/libobjcMsgSend34.dylib

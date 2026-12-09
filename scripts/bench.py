@@ -101,6 +101,9 @@ def main():
     with open(os.path.join(data, "postgresql.conf"), "a") as f:
         f.write(f"\ninclude '{ROOT}/conf/base.conf'\ninclude '{ROOT}/conf/{a.conf}.conf'\n")
 
+    if a.variant == "pgogen":
+        # instrumented client tools would otherwise drop default.profraw in the cwd
+        ENV["LLVM_PROFILE_FILE"] = os.path.join(work, "client-%m.profraw")
     env = dict(ENV)
     if a.profile_dir:
         os.makedirs(a.profile_dir, exist_ok=True)
@@ -134,9 +137,11 @@ def main():
             snaps["a"] = counters(pids)
             snaps["pids"] = pids
             if a.sample_backend:
-                # pick one client backend (its title is "postgres: <user> <db> ...")
-                kids = subprocess.run(["pgrep", "-P", str(pids[0]), "-f", f"postgres: {os.environ['USER']} postgres"],
-                                      capture_output=True, text=True).stdout.split()
+                # pick one pgbench backend (not the wait-event poller's session)
+                kids = subprocess.run(
+                    [os.path.join(bd, "psql"), "-h", SOCK, "-p", str(PORT), "-At", "-X", "-c",
+                     "select pid from pg_stat_activity where application_name='pgbench' limit 1", "postgres"],
+                    capture_output=True, text=True, env=ENV).stdout.split()
                 if kids:
                     subprocess.Popen(["sample", kids[0], str(a.sample_backend), "-file",
                                       os.path.join(outdir, run_id + ".sample.txt")],

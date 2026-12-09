@@ -1,0 +1,47 @@
+2026-12-10 04:20:20.580 CST [75455] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin27.0.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.4), 64-bit
+2026-12-10 04:20:20.580 CST [75455] LOG:  listening on Unix socket "/tmp/.s.PGSQL.55432"
+2026-12-10 04:20:20.585 CST [75461] LOG:  database system was shut down at 2026-12-10 03:19:27 CST
+2026-12-10 04:20:20.586 CST [75455] LOG:  database system is ready to accept connections
+2026-12-10 04:20:25.584 CST [75459] LOG:  checkpoints are occurring too frequently (5 seconds apart)
+2026-12-10 04:20:25.584 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:25.585 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:28.739 CST [75459] LOG:  checkpoint complete: wrote 1478 buffers (9.0%), wrote 36 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=2.739 s, sync=0.397 s, total=3.155 s; sync files=19, longest=0.329 s, average=0.021 s; distance=527180 kB, estimate=527180 kB; lsn=0/6660FE38, redo lsn=0/480028D8
+2026-12-10 04:20:29.119 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:29.119 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:29.119 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:32.159 CST [75459] LOG:  checkpoint complete: wrote 951 buffers (5.8%), wrote 9 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=2.735 s, sync=0.287 s, total=3.040 s; sync files=10, longest=0.246 s, average=0.029 s; distance=540668 kB, estimate=540668 kB; lsn=0/87137620, redo lsn=0/69001BA0
+2026-12-10 04:20:32.777 CST [75459] LOG:  checkpoints are occurring too frequently (3 seconds apart)
+2026-12-10 04:20:32.777 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:32.777 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:36.089 CST [75459] LOG:  checkpoint complete: wrote 758 buffers (4.6%), wrote 12 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.037 s, sync=0.257 s, total=3.312 s; sync files=12, longest=0.205 s, average=0.022 s; distance=540669 kB, estimate=540669 kB; lsn=0/A8743780, redo lsn=0/8A0010B8
+2026-12-10 04:20:36.553 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:36.553 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:36.553 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:39.978 CST [75459] LOG:  checkpoint complete: wrote 724 buffers (4.4%), wrote 12 SLRU buffers; 0 WAL file(s) added, 1 removed, 32 recycled; write=3.136 s, sync=0.271 s, total=3.425 s; sync files=9, longest=0.228 s, average=0.031 s; distance=540671 kB, estimate=540671 kB; lsn=0/CA248158, redo lsn=0/AB000E38
+2026-12-10 04:20:40.330 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:40.330 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:40.330 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:43.747 CST [75459] LOG:  checkpoint complete: wrote 693 buffers (4.2%), wrote 12 SLRU buffers; 0 WAL file(s) added, 1 removed, 32 recycled; write=3.137 s, sync=0.260 s, total=3.417 s; sync files=11, longest=0.225 s, average=0.024 s; distance=540682 kB, estimate=540682 kB; lsn=0/EB201990, redo lsn=0/CC003870
+2026-12-10 04:20:44.115 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:44.115 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:44.115 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:47.623 CST [75459] LOG:  checkpoint complete: wrote 658 buffers (4.0%), wrote 11 SLRU buffers; 0 WAL file(s) added, 1 removed, 32 recycled; write=3.237 s, sync=0.255 s, total=3.509 s; sync files=10, longest=0.222 s, average=0.026 s; distance=540669 kB, estimate=540681 kB; lsn=1/C5F6D70, redo lsn=0/ED002D00
+2026-12-10 04:20:47.947 CST [75459] LOG:  checkpoints are occurring too frequently (3 seconds apart)
+2026-12-10 04:20:47.947 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:47.947 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:51.357 CST [75459] LOG:  checkpoint complete: wrote 675 buffers (4.1%), wrote 10 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.137 s, sync=0.256 s, total=3.410 s; sync files=15, longest=0.226 s, average=0.018 s; distance=540667 kB, estimate=540679 kB; lsn=1/2CF72160, redo lsn=1/E0019E0
+2026-12-10 04:20:51.750 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:51.750 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:51.750 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:55.257 CST [75459] LOG:  checkpoint complete: wrote 700 buffers (4.3%), wrote 10 SLRU buffers; 0 WAL file(s) added, 1 removed, 32 recycled; write=3.237 s, sync=0.253 s, total=3.507 s; sync files=15, longest=0.222 s, average=0.017 s; distance=540679 kB, estimate=540679 kB; lsn=1/4E54D140, redo lsn=1/2F0039C8
+2026-12-10 04:20:55.590 CST [75459] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 04:20:55.590 CST [75459] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:20:55.590 CST [75459] LOG:  checkpoint starting: wal
+2026-12-10 04:20:55.802 CST [75455] LOG:  received fast shutdown request
+2026-12-10 04:20:55.802 CST [75455] LOG:  aborting any active transactions
+2026-12-10 04:20:55.802 CST [75455] LOG:  background worker "logical replication launcher" (PID 75464) exited with exit code 1
+2026-12-10 04:20:56.056 CST [75459] LOG:  checkpoint complete: wrote 4359 buffers (26.6%), wrote 11 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=0.218 s, sync=0.233 s, total=0.466 s; sync files=8, longest=0.228 s, average=0.030 s; distance=540684 kB, estimate=540684 kB; lsn=1/52F0DC18, redo lsn=1/50006B38
+2026-12-10 04:20:56.056 CST [75459] LOG:  shutting down
+2026-12-10 04:20:56.056 CST [75459] LOG:  checkpoint starting: shutdown immediate
+2026-12-10 04:20:56.166 CST [75459] LOG:  checkpoint complete: wrote 5025 buffers (30.7%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.020 s, sync=0.090 s, total=0.110 s; sync files=4, longest=0.089 s, average=0.023 s; distance=48156 kB, estimate=491431 kB; lsn=1/52F0DC90, redo lsn=1/52F0DC90
+2026-12-10 04:20:56.168 CST [75455] LOG:  database system is shut down

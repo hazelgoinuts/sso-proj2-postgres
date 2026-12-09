@@ -16,9 +16,14 @@ METRICS = [
     ("cyc/tx", lambda r: r["derived"]["cyc_per_tx"]),
     ("user_us/tx", lambda r: r["server"]["user_ns"] / 1e3 / r["tx_in_window"]),
     ("sys_us/tx", lambda r: r["server"]["sys_ns"] / 1e3 / r["tx_in_window"]),
-    ("ipc", lambda r: r["derived"]["ipc"]),
-    ("ghz", lambda r: r["derived"]["ghz"]),
+    ("ipc_P", lambda r: r["derived"].get("ipc_p")),
+    ("ipc_E", lambda r: r["derived"].get("ipc_e")),
     ("P_share", lambda r: r["derived"]["p_instr_share"]),
+    ("ghz", lambda r: r["derived"]["ghz"]),
+    ("srv_cores", lambda r: r["derived"].get("cpu_cores")),
+    ("srv_runq_s", lambda r: r["derived"].get("runq_wait_s")),
+    ("cli_cores", lambda r: r.get("client", {}).get("cpu_cores")),
+    ("ckpt", lambda r: r.get("checkpoints_in_window")),
 ]
 
 
@@ -50,7 +55,11 @@ def table(rows):
         g = groups[k]
         cells = list(map(str, k)) + [str(len(g))]
         for name, fn in METRICS:
-            m, half, cv = spread([fn(r) for r in g])
+            xs = [v for v in (fn(r) for r in g) if v is not None]
+            if not xs:
+                cells.append("–")
+                continue
+            m, half, cv = spread(xs)
             fmt = f"{m:.0f}" if m > 100 else f"{m:.3g}"
             cells.append(fmt + (f" ±{half:.1%}" if half is not None and name in ("tps", "p95_ms", "instr/tx", "user_us/tx") else ""))
         power = {(r["power_before"]["ac"], r["power_before"]["lowpowermode"]) for r in g}

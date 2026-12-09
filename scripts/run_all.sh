@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# One command from zero: build every variant, create the database, train the PGO
+# profiles, run the formal matrix, summarise and plot.
+# Usage: scripts/run_all.sh [tag]      (default tag: formal-<date>)
+# Needs: Xcode command-line tools (Apple clang), python3 with matplotlib.
+# Takes about 2 hours on an Apple M3 Pro; plug in power and keep the lid open.
+set -euo pipefail
+export LC_ALL=C LANG=C
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+TAG="${1:-formal-$(date +%m%d%H%M)}"
+
+test -f third_party/postgresql-18.7.tar.bz2 || curl -fsSL -o third_party/postgresql-18.7.tar.bz2 \
+  https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2
+mkdir -p build && clang -O2 -o build/pidctr tools/pidctr.c
+scripts/capture_env.sh "env/machine-$TAG.txt"
+
+for v in o2 lto pgogen; do scripts/build.sh "$v"; done
+scripts/init_pristine.sh 50
+
+# PGO profiles (instrumented build, 20 s per training workload, 8 clients)
+scripts/train_pgo.sh sel   20 select:simple:default
+scripts/train_pgo.sh tpcb  20 tpcb:simple:default
+scripts/train_pgo.sh stack 20 select:prepared:sb1g tpcb:prepared:sb1g
+scripts/train_pgo.sh all   20 select:simple:default tpcb:simple:default select:prepared:sb1g tpcb:prepared:sb1g
+for p in sel tpcb stack all; do PROF=$p scripts/build.sh pgo; done
+PROF=all scripts/build.sh ltopgo
+
+scripts/run_matrix.sh "$TAG"
+python3 scripts/summarize.py --tag "$TAG" --out "data/processed/summary_$TAG.md" > /dev/null
+python3 scripts/report_tables.py "$TAG"
+python3 scripts/plot.py "$TAG"
+echo "done: data/processed/*$TAG*"

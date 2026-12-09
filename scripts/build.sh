@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build one PostgreSQL variant from the pinned source tarball.
-# Usage: scripts/build.sh <variant>
+# Usage: [PROF=<profile>] scripts/build.sh <variant>
+#   pgo/ltopgo read build/profiles/<profile>.profdata (default profile: mix) and
+#   install to build/inst/<variant>-<profile>.
 #   o2        plain -O2 (baseline)
 #   lto       -O2 + ThinLTO
 #   pgogen    -O2 + clang instrumentation (writes .profraw at process exit)
@@ -13,7 +15,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 V="${1:?variant}"
 PGVER=18.7
 SRC="$ROOT/build/src/postgresql-$PGVER"
-PROFDATA="$ROOT/build/profiles/pg.profdata"
+PROF="${PROF:-mix}"
+PROFDATA="$ROOT/build/profiles/$PROF.profdata"
 CC=/usr/bin/clang   # xcrun shim: Xcode's Apple clang with the macOS SDK
 
 case "$V" in
@@ -32,7 +35,8 @@ if [ ! -d "$SRC" ]; then
   tar -xjf "$ROOT/third_party/postgresql-$PGVER.tar.bz2" -C "$ROOT/build/src"
 fi
 
-OBJ="$ROOT/build/obj/$V"; INST="$ROOT/build/inst/$V"
+NAME="$V"; case "$V" in pgo|ltopgo) NAME="$V-$PROF" ;; esac
+OBJ="$ROOT/build/obj/$NAME"; INST="$ROOT/build/inst/$NAME"
 rm -rf "$OBJ" "$INST"; mkdir -p "$OBJ"
 cd "$OBJ"
 "$SRC/configure" --prefix="$INST" --without-icu --without-readline \
@@ -46,9 +50,9 @@ make -C contrib/pg_stat_statements -s $MK >> make.log 2>&1 || true
 make -s $MK install > install.log 2>&1
 make -C contrib/pg_stat_statements -s $MK install >> install.log 2>&1 || true
 # record exactly how this variant was built
-{ echo "variant=$V"; echo "cc=$CC"; "$CC" --version | head -1; echo "CFLAGS=$CF"; echo "LDFLAGS=$LF";
+{ echo "variant=$NAME"; echo "profile=$PROF"; echo "cc=$CC"; "$CC" --version | head -1; echo "CFLAGS=$CF"; echo "LDFLAGS=$LF";
   "$INST/bin/pg_config" --configure; } > "$INST/BUILDINFO"
 # drop the object tree to save disk; keep logs
-mkdir -p "$ROOT/build/logs/$V"; cp configure.log make.log install.log "$ROOT/build/logs/$V/"
+mkdir -p "$ROOT/build/logs/$NAME"; cp configure.log make.log install.log "$ROOT/build/logs/$NAME/"
 cd "$ROOT"; rm -rf "$OBJ"
 du -sh "$INST"

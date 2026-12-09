@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("-M", "--protocol", default="simple", choices=["simple", "extended", "prepared"])
     ap.add_argument("--taskpolicy", default="", help="extra taskpolicy args for server and client, e.g. '-c utility'")
+    ap.add_argument("--client-taskpolicy", default="",
+                    help="taskpolicy args for pgbench only, e.g. '-c utility' (no root needed to demote)")
     ap.add_argument("--waits", action="store_true", help="sample pg_stat_activity wait events")
     ap.add_argument("--sample-backend", type=float, default=0,
                     help="run macOS `sample` on one client backend for this many seconds")
@@ -113,6 +115,8 @@ def main():
         env["LLVM_PROFILE_FILE"] = os.path.join(a.profile_dir, "pg-%4m.profraw")
     tp = a.taskpolicy.split()
     pre = (["taskpolicy"] + tp) if tp else []
+    ctp = (a.client_taskpolicy or a.taskpolicy).split()
+    cpre = (["taskpolicy"] + ctp) if ctp else []
 
     bd = bindir(a.variant)
     srvlog = os.path.join(work, "server.log")
@@ -126,7 +130,7 @@ def main():
     try:
         # warm-up (not measured)
         if a.warmup:
-            sh(pre + pgb + ["-T", str(a.warmup), "postgres"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            sh(cpre + pgb + ["-T", str(a.warmup), "postgres"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         logprefix = os.path.join(work, "txlog")
         snaps = {}
 
@@ -168,7 +172,7 @@ def main():
                              daemon=True).start()
         t_start = time.time()
         # taskpolicy execs its argument, so the Popen pid is pgbench's pid
-        p = subprocess.Popen(pre + pgb + ["-T", str(a.seconds), "-l", "--log-prefix", logprefix, "postgres"],
+        p = subprocess.Popen(cpre + pgb + ["-T", str(a.seconds), "-l", "--log-prefix", logprefix, "postgres"],
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=ENV)
         snaps["client_pid"] = p.pid
         th.start()
@@ -231,7 +235,7 @@ def main():
     res = dict(
         run_id=run_id, tag=a.tag, variant=a.variant, conf=a.conf, workload=a.workload,
         clients=a.clients, threads=threads, protocol=a.protocol, seconds=a.seconds, rep=a.rep,
-        taskpolicy=a.taskpolicy,
+        taskpolicy=a.taskpolicy + (f" client:{a.client_taskpolicy}" if a.client_taskpolicy else ""),
         tps=n / a.seconds,
         tps_pgbench=float(tps_line[0].split()[2]) if tps_line else None,
         lat_ms=dict(mean=statistics.fmean(lat) / 1000, p50=pct(.50) / 1000, p95=pct(.95) / 1000,

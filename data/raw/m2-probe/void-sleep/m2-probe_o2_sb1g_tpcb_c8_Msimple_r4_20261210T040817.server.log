@@ -1,0 +1,17 @@
+2026-12-10 04:08:17.445 CST [74483] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin27.0.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.4), 64-bit
+2026-12-10 04:08:17.445 CST [74483] LOG:  listening on Unix socket "/tmp/.s.PGSQL.55432"
+2026-12-10 04:08:17.449 CST [74489] LOG:  database system was shut down at 2026-12-10 03:19:27 CST
+2026-12-10 04:08:17.451 CST [74483] LOG:  database system is ready to accept connections
+2026-12-10 04:13:40.725 CST [74487] LOG:  checkpoint starting: wal time
+2026-12-10 04:13:46.724 CST [74487] LOG:  checkpoint complete: wrote 64188 buffers (49.0%), wrote 42 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=5.320 s, sync=0.662 s, total=5.999 s; sync files=19, longest=0.657 s, average=0.035 s; distance=527182 kB, estimate=527182 kB; lsn=0/66BE5FD8, redo lsn=0/48002F98
+2026-12-10 04:13:47.456 CST [74487] LOG:  checkpoints are occurring too frequently (7 seconds apart)
+2026-12-10 04:13:47.456 CST [74487] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 04:13:47.456 CST [74487] LOG:  checkpoint starting: wal
+2026-12-10 04:13:52.940 CST [74483] LOG:  received fast shutdown request
+2026-12-10 04:13:52.940 CST [74483] LOG:  aborting any active transactions
+2026-12-10 04:13:52.941 CST [74483] LOG:  background worker "logical replication launcher" (PID 74492) exited with exit code 1
+2026-12-10 04:13:54.214 CST [74487] LOG:  checkpoint complete: wrote 52090 buffers (39.7%), wrote 9 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=5.519 s, sync=1.223 s, total=6.758 s; sync files=11, longest=1.187 s, average=0.112 s; distance=540668 kB, estimate=540668 kB; lsn=0/7EA1CAE0, redo lsn=0/69002290
+2026-12-10 04:13:54.214 CST [74487] LOG:  shutting down
+2026-12-10 04:13:54.214 CST [74487] LOG:  checkpoint starting: shutdown immediate
+2026-12-10 04:13:54.644 CST [74487] LOG:  checkpoint complete: wrote 30097 buffers (23.0%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 21 recycled; write=0.103 s, sync=0.325 s, total=0.430 s; sync files=5, longest=0.282 s, average=0.065 s; distance=354410 kB, estimate=522042 kB; lsn=0/7EA1CB58, redo lsn=0/7EA1CB58
+2026-12-10 04:13:54.652 CST [74483] LOG:  database system is shut down

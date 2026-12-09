@@ -4,17 +4,20 @@
 # Aborts the whole matrix if the power state changes or the Mac sleeps (scripts/guard.sh).
 #
 # Usage: scripts/run_matrix.sh <tag>      e.g. formal-B (low-power off), formal-A (on)
-#        REPS=5 by default.
+#        REPS=5 by default. To resume after a voided round under the same power state:
+#        FROM_BLOCK=<n> FROM_REP=<r> scripts/run_matrix.sh <tag>  (starts block n at round r)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/scripts/guard.sh"
-TAG="${1:?tag}"; REPS="${REPS:-5}"
+TAG="${1:?tag}"; REPS="${REPS:-5}"; FROM_BLOCK="${FROM_BLOCK:-1}"; FROM_REP="${FROM_REP:-1}"; NB=0
 B() { guard; python3 "$ROOT/scripts/bench.py" --tag "$TAG" "$@" | cut -c1-150; guard; }
 
 # spec = variant:conf:protocol
 block() {  # block <workload> <clients> <seconds> <spec...>
   local wl=$1 c=$2 t=$3; shift 3
-  for r in $(seq "$REPS"); do
+  NB=$((NB+1)); [ "$NB" -lt "$FROM_BLOCK" ] && return 0
+  local r0=1; [ "$NB" -eq "$FROM_BLOCK" ] && r0=$FROM_REP
+  for r in $(seq "$r0" "$REPS"); do
     for spec in "$@"; do
       IFS=: read -r v conf proto <<< "$spec"
       B --variant "$v" --conf "$conf" -M "$proto" --workload "$wl" -c "$c" -T "$t" --warmup 5 --rep "$r"

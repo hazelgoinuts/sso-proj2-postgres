@@ -77,7 +77,22 @@ OLTP 数据库是最常见的在线业务负载之一：用户的每次下单、
 
 ## 6 与相关工作对比
 
+（待正式结果填入后对照。可对照的公开测量，数字均出自原文：）
+- Peter Eisentraut，“PostgreSQL LTO battle”（2024-09）：PostgreSQL 16.4，macOS 14，clang-18 / gcc-14，开 LTO 后 pgbench TPS 提升约 3–5%。http://peter.eisentraut.org/blog/2024/09/03/postgresql-lto-battle
+- Tomas Vondra，“Playing with BOLT and Postgres”：pgbench 只读、单客户端、scale 1，BOLT 优化后提升 30–40%；用 `-M prepared` 的 profile 去优化 `-M simple` 负载，收益明显变小，说明 profile 的训练负载很重要。https://vondra.me/posts/playing-with-bolt-and-postgres
+- Amit Langote（2022-05）：pgbench `-S`，单客户端，simple 协议平均延迟 0.058 ms，prepared 0.031 ms。https://amitlan.com/2022/05/16/param-query-partition-woes.html
+- Tomas Vondra，“Performance archaeology: OLTP”：数据装进 shared_buffers 的只读负载上，`-M prepared` 的吞吐比 simple 高约 50%（44 核服务器）。https://vondra.me/posts/postgres-performance-archaeology-oltp
+- LLVM issue #124601：在 AWS Graviton（m7g）上对 PostgreSQL 17.2 用 BOLT，只读 64 客户端从 91k 降到 73k TPS，说明布局优化也可能变差。
+
 ## 7 局限性
+
+- **单机、同机压测**：pgbench 和服务端抢同一组核。TPS 是这台机器上「服务端 + 压测端」的系统吞吐，不是服务端单独的上限。
+- **微体系结构证据有限**：没有 root、Instruments 不可用，读不到缓存缺失、分支预测失败和 Top-down 分类；编译器层的收益来源只能用指令数、周期数、IPC 和调用栈占比去推断，不能直接归因到 I-cache 或分支预测。
+- **笔记本的测量噪声**：频率随温度和负载变化，P 核/E 核由系统调度，不能绑核（macOS 不提供不经 root 的 CPU 亲和性）。用交替运行、5 次重复和预先定下的判定标准来应对，并把 P 核占比、排队时间作为协变量报告。
+- **持久性语义**：默认的 `open_datasync` 在 macOS 上不刷驱动器缓存。TPC-B 的绝对数字只在这一语义下成立；换成真正落盘的 `fsync_writethrough`，瓶颈完全变成刷盘（2.5 节）。
+- **磁盘接近写满**：实验期间系统数据卷已用 97%。TPC-B 每组 5 次里常有一次慢运行，可能与此有关，未验证。
+- **数据规模**：scale 50（755 MB）能装进内存。数据远大于内存时，瓶颈会变成 I/O，本报告的结论不直接适用。
+- **没有做 BOLT**：Homebrew LLVM 里没有 `llvm-bolt`，而且 BOLT 对 Mach-O 的支持有限。
 
 ## 8 复现方法
 

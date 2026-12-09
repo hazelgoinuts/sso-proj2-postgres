@@ -30,6 +30,12 @@ cmp("Read-only, 16 clients: compiler layer on top of the tuned application/confi
 cmp("Read-only, 16 clients: application/config layer on top of LTO+PGO",
     f"none=ltopgo-all/default/{S16}/simple", f"sb1g=ltopgo-all/sb1g/{S16}/simple",
     f"prepared=ltopgo-all/default/{S16}/prepared", f"both=ltopgo-all/sb1g/{S16}/prepared")
+cmp("PGO vs ThinLTO+PGO directly (read-only 16 clients, as shipped)",
+    f"PGO=pgo-all/default/{S16}/simple", f"LTO+PGO=ltopgo-all/default/{S16}/simple")
+cmp("PGO vs ThinLTO+PGO directly (read-only 16 clients, tuned application/config)",
+    f"PGO=pgo-all/sb1g/{S16}/prepared", f"LTO+PGO=ltopgo-all/sb1g/{S16}/prepared")
+cmp("PGO vs ThinLTO+PGO directly (TPC-B 8 clients, as shipped)",
+    "PGO=pgo-all/default/tpcb/8/simple", "LTO+PGO=ltopgo-all/default/tpcb/8/simple")
 cmp("Read-only, 4 clients (fits the P-cores)",
     "O2=o2/default/select/4/simple", "LTO+PGO=ltopgo-all/default/select/4/simple",
     "sb1g+prepared=o2/sb1g/select/4/prepared", "all=ltopgo-all/sb1g/select/4/prepared")
@@ -47,3 +53,7 @@ cmp("PGO training workload, TPC-B 8 clients",
     "O2=o2/default/tpcb/8/simple", "trained-sel=pgo-sel/default/tpcb/8/simple",
     "trained-tpcb=pgo-tpcb/default/tpcb/8/simple", "trained-all=pgo-all/default/tpcb/8/simple")
 print(out)
+subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "detectable.py"), "--tag", tag, "--out", out,
+                "O2=o2/default/tpcb/8/simple", "LTO=lto/default/tpcb/8/simple", "PGO=pgo-all/default/tpcb/8/simple",
+                "LTO+PGO=ltopgo-all/default/tpcb/8/simple", "sb1g+prepared=o2/sb1g/tpcb/8/prepared",
+                "all=ltopgo-all/sb1g/tpcb/8/prepared"], check=True, stdout=subprocess.DEVNULL)

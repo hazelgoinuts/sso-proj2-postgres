@@ -8,6 +8,7 @@ set -euo pipefail
 export LC_ALL=C LANG=C
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+caffeinate -dimsu -w $$ &   # keep the Mac fully awake for the whole run
 TAG="${1:-formal-$(date +%m%d%H%M)}"
 
 test -f third_party/postgresql-18.7.tar.bz2 || curl -fsSL -o third_party/postgresql-18.7.tar.bz2 \

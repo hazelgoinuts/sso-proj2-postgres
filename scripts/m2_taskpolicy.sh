@@ -12,6 +12,6 @@ TAG="${1:-m2-taskpolicy}"
 run() { guard; python3 "$ROOT/scripts/bench.py" --tag "$TAG" --variant o2 --workload select -c 16 -T 12 --warmup 4 "$@" | cut -c1-140; guard; }
 for r in 1 2 3; do
   run --rep $r
-  run --rep $r --client-taskpolicy "-c utility"
-  run --rep $r --client-taskpolicy "-b"
+  run --rep $r --client-taskpolicy="-c utility"
+  run --rep $r --client-taskpolicy="-b"
 done

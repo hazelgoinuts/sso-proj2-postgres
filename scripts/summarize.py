@@ -40,7 +40,7 @@ def load(tags):
 def spread(xs):
     """median, relative half-range ((max-min)/2/median), coefficient of variation"""
     m = statistics.median(xs)
-    if len(xs) < 2:
+    if len(xs) < 2 or m == 0:
         return m, None, None
     return m, (max(xs) - min(xs)) / 2 / m, statistics.stdev(xs) / statistics.fmean(xs)
 

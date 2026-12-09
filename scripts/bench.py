@@ -81,6 +81,9 @@ def main():
     ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("-M", "--protocol", default="simple", choices=["simple", "extended", "prepared"])
     ap.add_argument("--taskpolicy", default="", help="extra taskpolicy args for server and client, e.g. '-c utility'")
+    ap.add_argument("--waits", action="store_true", help="sample pg_stat_activity wait events")
+    ap.add_argument("--sample-backend", type=float, default=0,
+                    help="run macOS `sample` on one client backend for this many seconds")
     ap.add_argument("--tag", default="adhoc")
     ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "raw"))
@@ -130,16 +133,42 @@ def main():
             snaps["t0"] = time.time()
             snaps["a"] = counters(pids)
             snaps["pids"] = pids
+            if a.sample_backend:
+                # pick one client backend (its title is "postgres: <user> <db> ...")
+                kids = subprocess.run(["pgrep", "-P", str(pids[0]), "-f", f"postgres: {os.environ['USER']} postgres"],
+                                      capture_output=True, text=True).stdout.split()
+                if kids:
+                    subprocess.Popen(["sample", kids[0], str(a.sample_backend), "-file",
+                                      os.path.join(outdir, run_id + ".sample.txt")],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             time.sleep(a.seconds - 2.0)
             snaps["t1"] = time.time()
             snaps["b"] = counters(pids)
 
         th = threading.Thread(target=sampler)
+        waits = None
+        if a.waits:
+            # one psql session polls pg_stat_activity every 100 ms during the run
+            n_polls = int((a.seconds - 2) / 0.1)
+            q = ("select coalesce(wait_event_type,'CPU')||':'||coalesce(wait_event,'running') "
+                 "from pg_stat_activity where backend_type='client backend' and pid<>pg_backend_pid() "
+                 "and state<>'idle'")
+            script = (q + ";\nselect pg_sleep(0.1);\n") * n_polls
+            waits = subprocess.Popen(
+                [os.path.join(bd, "psql"), "-h", SOCK, "-p", str(PORT), "-At", "-X", "-q", "postgres"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=ENV)
+            threading.Thread(target=lambda: (waits.stdin.write(script), waits.stdin.close()),
+                             daemon=True).start()
         t_start = time.time()
         th.start()
         p = subprocess.run(pre + pgb + ["-T", str(a.seconds), "-l", "--log-prefix", logprefix, "postgres"],
                            capture_output=True, text=True, env=ENV)
         th.join()
+        wait_counts = None
+        if waits:
+            wout = waits.stdout.read()
+            waits.wait(timeout=30)
+            wait_counts = dict(Counter(l for l in wout.splitlines() if ":" in l).most_common())
         pgbench_out = p.stdout + p.stderr
         if p.returncode != 0:
             raise RuntimeError("pgbench failed:\n" + pgbench_out)
@@ -187,6 +216,7 @@ def main():
             cpu_s_per_tx=(d["user_ns"] + d["sys_ns"]) / 1e9 / tx_in_window if tx_in_window else None,
             sys_share=d["sys_ns"] / (d["user_ns"] + d["sys_ns"]) if d.get("user_ns") else None,
         ),
+        waits=wait_counts,
         power_before=pstate_before, power_after=pstate_after,
         started=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t_start)),
     )

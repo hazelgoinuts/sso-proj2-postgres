@@ -135,6 +135,7 @@ def main():
             pids = server_pids(data)
             snaps["t0"] = time.time()
             snaps["a"] = counters(pids)
+            snaps["ca"] = counters([snaps["client_pid"]])  # pgbench itself, same window
             snaps["pids"] = pids
             if a.sample_backend:
                 # pick one pgbench backend (not the wait-event poller's session)
@@ -149,6 +150,7 @@ def main():
             time.sleep(a.seconds - 2.0)
             snaps["t1"] = time.time()
             snaps["b"] = counters(pids)
+            snaps["cb"] = counters([snaps["client_pid"]])
 
         th = threading.Thread(target=sampler)
         waits = None
@@ -165,19 +167,21 @@ def main():
             threading.Thread(target=lambda: (waits.stdin.write(script), waits.stdin.close()),
                              daemon=True).start()
         t_start = time.time()
+        # taskpolicy execs its argument, so the Popen pid is pgbench's pid
+        p = subprocess.Popen(pre + pgb + ["-T", str(a.seconds), "-l", "--log-prefix", logprefix, "postgres"],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=ENV)
+        snaps["client_pid"] = p.pid
         th.start()
-        p = subprocess.run(pre + pgb + ["-T", str(a.seconds), "-l", "--log-prefix", logprefix, "postgres"],
-                           capture_output=True, text=True, env=ENV)
+        pg_out, pg_err = p.communicate()
         th.join()
         wait_counts = None
         if waits:
             wout = waits.stdout.read()
             waits.wait(timeout=30)
             wait_counts = dict(Counter(l for l in wout.splitlines() if ":" in l).most_common())
-        pgbench_out = p.stdout + p.stderr
+        pgbench_out = pg_out + pg_err
         if p.returncode != 0:
             raise RuntimeError("pgbench failed:\n" + pgbench_out)
-        # client-side process counters are not sampled here; pgbench exits quickly.
     finally:
         subprocess.run([os.path.join(bd, "pg_ctl"), "-D", data, "-m", "fast", "-w", "stop"],
                        env=env, stdout=subprocess.DEVNULL)
@@ -200,6 +204,29 @@ def main():
     w0, w1 = snaps["t0"], snaps["t1"]
     tx_in_window = sum(1 for e in ends if w0 <= e <= w1)
     d = delta(snaps["a"], snaps["b"])
+    cd = delta(snaps["ca"], snaps["cb"])
+    win = w1 - w0
+
+    def core_split(x):
+        """P-core and E-core IPC separately; runnable time includes on-core time,
+        so run-queue wait = runnable - cpu (verified with 22 spinners on 11 cores)."""
+        if not x.get("cyc"):
+            return {}
+        ecyc, einstr = x["cyc"] - x["pcyc"], x["instr"] - x["pinstr"]
+        cpu = x["user_ns"] + x["sys_ns"]
+        return dict(ipc_p=x["pinstr"] / x["pcyc"] if x["pcyc"] else None,
+                    ipc_e=einstr / ecyc if ecyc > 0 else None,
+                    p_cyc_share=x["pcyc"] / x["cyc"],
+                    cpu_cores=cpu / 1e9 / win,  # average cores busy during the window
+                    runq_wait_s=(x["runnable_ns"] - cpu) / 1e9)
+
+    # checkpoints that started inside the measured window (server log, local time)
+    ckpt = 0
+    with open(srvlog) as f:
+        for line in f:
+            if "checkpoint starting:" in line and "shutdown" not in line:
+                ts = time.mktime(time.strptime(line[:19], "%Y-%m-%d %H:%M:%S"))
+                ckpt += w0 - 1 <= ts <= w1
     tps_line = [l for l in pgbench_out.splitlines() if l.startswith("tps =")]
     res = dict(
         run_id=run_id, tag=a.tag, variant=a.variant, conf=a.conf, workload=a.workload,
@@ -220,7 +247,11 @@ def main():
             ghz=d["cyc"] / (d["user_ns"] + d["sys_ns"]) if d.get("user_ns") else None,
             cpu_s_per_tx=(d["user_ns"] + d["sys_ns"]) / 1e9 / tx_in_window if tx_in_window else None,
             sys_share=d["sys_ns"] / (d["user_ns"] + d["sys_ns"]) if d.get("user_ns") else None,
+            user_us_per_tx=d["user_ns"] / 1e3 / tx_in_window if tx_in_window else None,
+            **core_split(d),
         ),
+        client=dict(cd, **core_split(cd), threads=threads),
+        checkpoints_in_window=ckpt,
         waits=wait_counts,
         power_before=pstate_before, power_after=pstate_after,
         started=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t_start)),

@@ -1,0 +1,4 @@
+Block 1 round 5 rerun at 2026-12-10 19:06 (AC, 60 W adapter, charge 92% and charging, low-power mode 0).
+Validity check failed against rounds 1-4 (05:12-05:36, AC, charge 100%): o2/default/simple TPS 215290 vs 235864-237448,
+server cores 6.81 vs 7.51-7.60, P-core instruction share 0.762 vs 0.691-0.699, cycles/tx 100295 vs 99249-99921.
+Not merged; the matrix was stopped after 3 runs. Same pattern as the battery probe (fewer cores available, per-tx cost unchanged).

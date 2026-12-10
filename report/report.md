@@ -1,6 +1,8 @@
 # PostgreSQL 在 Apple M3 Pro 上的多层性能优化（项目二报告）
 
-> 草稿。正文数字都来自 `scripts/summarize.py`、`scripts/compare.py` 和 `scripts/report_tables.py` 生成的表（`data/processed/`），表名在每处引用旁注明。主结果为 B 组（`formal-B`：接电源、低电量模式关闭）。
+> 草稿。正文数字都来自 `scripts/summarize.py`、`scripts/compare.py` 和 `scripts/report_tables.py` 生成的表（`data/processed/`），表名在每处引用旁注明。
+
+主结果是 `formal-C`：12 月 10 日 19:29 起，在一份全新的 git clone 里用 `scripts/run_all.sh` 从零跑完，包括编译、建库、PGO 训练、全部矩阵和出图。条件是接电源、低电量模式关闭、背景负载有记录。`formal-B` 是同日 05:12–05:36 在原仓库跑的第 1 块前 4 轮，条件同样是接电源、低电量模式关闭，但没有记录背景负载。它用作对照：两次独立运行逐项对比，就是本项目可复现性的证据（第 8 节）。
 
 ## 1 研究意义与问题
 

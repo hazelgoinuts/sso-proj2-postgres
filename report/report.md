@@ -161,4 +161,23 @@ macOS 不给非 root 进程提供 CPU 亲和性或提权，唯一能用的手段
 
 ## 8 复现方法
 
-`scripts/run_all.sh`
+一条命令从零复现：
+
+```bash
+git clone <本仓库> proj2 && cd proj2
+scripts/run_all.sh <tag>
+```
+
+`run_all.sh` 依次完成以下步骤：
+1. 下载并校验 PostgreSQL 18.7 源码。
+2. 编译 O2、ThinLTO 和插桩版。
+3. 初始化 scale 50 的原始库。
+4. 训练 4 份 PGO profile，编译 PGO 和 ThinLTO+PGO 各变体。
+5. 运行正式矩阵（`scripts/run_matrix.sh`）。
+6. 生成汇总表、对比表和图。
+
+运行环境：需要 Xcode 命令行工具和带 matplotlib 的 python3，不需要 root。全程要接电源、开着盖子，并且不要使用这台机器。
+
+主结果 formal-C 就是这样产生的：在一份全新的 clone 里执行上面的命令，从零完成。formal-C 和独立运行的 formal-B 逐项对比，见 `data/processed/repro_formal-B_vs_formal-C.md`（`scripts/repro_compare.py`）。
+
+这次从零重跑发现了一个复现缺陷，已经修正：全新 clone 里没有 `third_party/` 目录，下载步骤会失败，现在 `run_all.sh` 会先创建这个目录。

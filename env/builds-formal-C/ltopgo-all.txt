@@ -1,0 +1,7 @@
+variant=ltopgo-all
+profile=all
+cc=/usr/bin/clang
+Apple clang version 16.0.0 (clang-1600.0.26.4)
+CFLAGS=-O2 -flto=thin -fprofile-instr-use=<repo>/build/profiles/all.profdata -Wno-profile-instr-out-of-date -Wno-profile-instr-unprofiled
+LDFLAGS=-flto=thin
+ '--prefix=<repo>/build/inst/ltopgo-all' '--without-icu' '--without-readline' 'CC=/usr/bin/clang' 'CFLAGS=-O2 -flto=thin -fprofile-instr-use=<repo>/build/profiles/all.profdata -Wno-profile-instr-out-of-date -Wno-profile-instr-unprofiled' 'LDFLAGS=-flto=thin'

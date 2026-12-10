@@ -1,0 +1,14 @@
+<repo>/build/inst/pgo-all/bin/pgbench -h /tmp -p 55432 -n -M simple -c 8 -j 4
+pgbench (18.7)
+transaction type: <builtin: TPC-B (sort of)>
+scaling factor: 50
+query mode: simple
+number of clients: 8
+number of threads: 4
+maximum number of tries: 1
+duration: 30 s
+number of transactions actually processed: 724796
+number of failed transactions: 0 (0.000%)
+latency average = 0.331 ms
+initial connection time = 5.317 ms
+tps = 24154.423065 (without initial connection time)

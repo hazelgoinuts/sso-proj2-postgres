@@ -1,0 +1,31 @@
+2026-12-10 19:14:46.086 CST [3657] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin27.0.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.4), 64-bit
+2026-12-10 19:14:46.086 CST [3657] LOG:  listening on Unix socket "/tmp/.s.PGSQL.55432"
+2026-12-10 19:14:46.091 CST [3663] LOG:  database system was shut down at 2026-12-10 19:11:32 CST
+2026-12-10 19:14:46.096 CST [3657] LOG:  database system is ready to accept connections
+2026-12-10 19:14:50.859 CST [3661] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 19:14:50.859 CST [3661] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:14:50.859 CST [3661] LOG:  checkpoint starting: wal
+2026-12-10 19:14:54.624 CST [3661] LOG:  checkpoint complete: wrote 64237 buffers (49.0%), wrote 42 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.222 s, sync=0.525 s, total=3.765 s; sync files=19, longest=0.517 s, average=0.028 s; distance=527189 kB, estimate=527189 kB; lsn=0/66B5A110, redo lsn=0/48004A98
+2026-12-10 19:14:54.989 CST [3661] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 19:14:54.989 CST [3661] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:14:54.989 CST [3661] LOG:  checkpoint starting: wal
+2026-12-10 19:14:58.578 CST [3661] LOG:  checkpoint complete: wrote 51957 buffers (39.6%), wrote 9 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.084 s, sync=0.489 s, total=3.590 s; sync files=9, longest=0.434 s, average=0.055 s; distance=540661 kB, estimate=540661 kB; lsn=0/877AECE8, redo lsn=0/69001EA0
+2026-12-10 19:14:59.023 CST [3661] LOG:  checkpoints are occurring too frequently (5 seconds apart)
+2026-12-10 19:14:59.023 CST [3661] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:14:59.023 CST [3661] LOG:  checkpoint starting: wal
+2026-12-10 19:15:02.655 CST [3661] LOG:  checkpoint complete: wrote 55553 buffers (42.4%), wrote 11 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.297 s, sync=0.314 s, total=3.632 s; sync files=12, longest=0.262 s, average=0.027 s; distance=540694 kB, estimate=540694 kB; lsn=0/A85A6C80, redo lsn=0/8A0078A8
+2026-12-10 19:15:03.195 CST [3661] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 19:15:03.195 CST [3661] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:15:03.195 CST [3661] LOG:  checkpoint starting: wal
+2026-12-10 19:15:07.019 CST [3661] LOG:  checkpoint complete: wrote 55713 buffers (42.5%), wrote 12 SLRU buffers; 0 WAL file(s) added, 1 removed, 32 recycled; write=3.500 s, sync=0.306 s, total=3.824 s; sync files=10, longest=0.262 s, average=0.031 s; distance=540658 kB, estimate=540690 kB; lsn=0/CA052B10, redo lsn=0/AB004180
+2026-12-10 19:15:07.433 CST [3661] LOG:  checkpoints are occurring too frequently (4 seconds apart)
+2026-12-10 19:15:07.433 CST [3661] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:15:07.433 CST [3661] LOG:  checkpoint starting: wal
+2026-12-10 19:15:11.281 CST [3657] LOG:  received fast shutdown request
+2026-12-10 19:15:11.281 CST [3657] LOG:  aborting any active transactions
+2026-12-10 19:15:11.291 CST [3657] LOG:  background worker "logical replication launcher" (PID 3666) exited with exit code 1
+2026-12-10 19:15:11.612 CST [3661] LOG:  checkpoint complete: wrote 55030 buffers (42.0%), wrote 12 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=3.901 s, sync=0.262 s, total=4.179 s; sync files=12, longest=0.232 s, average=0.022 s; distance=540660 kB, estimate=540687 kB; lsn=0/E3FAB120, redo lsn=0/CC001238
+2026-12-10 19:15:11.612 CST [3661] LOG:  shutting down
+2026-12-10 19:15:11.612 CST [3661] LOG:  checkpoint starting: shutdown immediate
+2026-12-10 19:15:12.009 CST [3661] LOG:  checkpoint complete: wrote 32861 buffers (25.1%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 23 recycled; write=0.130 s, sync=0.265 s, total=0.397 s; sync files=4, longest=0.248 s, average=0.067 s; distance=392871 kB, estimate=525906 kB; lsn=0/E3FAB198, redo lsn=0/E3FAB198
+2026-12-10 19:15:12.024 CST [3657] LOG:  database system is shut down

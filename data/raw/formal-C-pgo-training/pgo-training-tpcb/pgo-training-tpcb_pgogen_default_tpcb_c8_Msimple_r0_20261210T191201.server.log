@@ -1,0 +1,19 @@
+2026-12-10 19:12:01.951 CST [3252] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin27.0.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.4), 64-bit
+2026-12-10 19:12:01.951 CST [3252] LOG:  listening on Unix socket "/tmp/.s.PGSQL.55432"
+2026-12-10 19:12:01.956 CST [3258] LOG:  database system was shut down at 2026-12-10 19:11:32 CST
+2026-12-10 19:12:01.962 CST [3252] LOG:  database system is ready to accept connections
+2026-12-10 19:12:17.547 CST [3256] LOG:  checkpoints are occurring too frequently (16 seconds apart)
+2026-12-10 19:12:17.547 CST [3256] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:12:17.547 CST [3256] LOG:  checkpoint starting: wal
+2026-12-10 19:12:24.565 CST [3256] LOG:  checkpoint complete: wrote 1639 buffers (10.0%), wrote 36 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=6.003 s, sync=0.998 s, total=7.019 s; sync files=19, longest=0.966 s, average=0.053 s; distance=527184 kB, estimate=527184 kB; lsn=0/65FC96A8, redo lsn=0/48003888
+2026-12-10 19:12:25.329 CST [3256] LOG:  checkpoints are occurring too frequently (8 seconds apart)
+2026-12-10 19:12:25.329 CST [3256] HINT:  Consider increasing the configuration parameter "max_wal_size".
+2026-12-10 19:12:25.329 CST [3256] LOG:  checkpoint starting: wal
+2026-12-10 19:12:27.158 CST [3252] LOG:  received fast shutdown request
+2026-12-10 19:12:27.158 CST [3252] LOG:  aborting any active transactions
+2026-12-10 19:12:27.161 CST [3252] LOG:  background worker "logical replication launcher" (PID 3261) exited with exit code 1
+2026-12-10 19:12:28.423 CST [3256] LOG:  checkpoint complete: wrote 1278 buffers (7.8%), wrote 10 SLRU buffers; 0 WAL file(s) added, 0 removed, 33 recycled; write=1.835 s, sync=1.240 s, total=3.095 s; sync files=12, longest=1.235 s, average=0.104 s; distance=540692 kB, estimate=540692 kB; lsn=0/78271EB0, redo lsn=0/690089D8
+2026-12-10 19:12:28.423 CST [3256] LOG:  shutting down
+2026-12-10 19:12:28.423 CST [3256] LOG:  checkpoint starting: shutdown immediate
+2026-12-10 19:12:28.661 CST [3256] LOG:  checkpoint complete: wrote 11012 buffers (67.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 15 recycled; write=0.055 s, sync=0.181 s, total=0.238 s; sync files=4, longest=0.150 s, average=0.046 s; distance=248229 kB, estimate=511446 kB; lsn=0/78271F28, redo lsn=0/78271F28
+2026-12-10 19:12:28.667 CST [3252] LOG:  database system is shut down

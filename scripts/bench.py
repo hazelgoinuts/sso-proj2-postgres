@@ -12,7 +12,7 @@ Each run:
 Example:
   scripts/bench.py --variant o2 --conf default --workload tpcb -c 8 -T 30 --tag smoke
 """
-import argparse, gzip, json, os, shutil, statistics, subprocess, sys, tempfile, threading, time
+import argparse, gzip, json, os, re, shutil, statistics, subprocess, sys, tempfile, threading, time
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,7 +33,12 @@ def bindir(variant):
 def power_state():
     out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
     lpm = subprocess.run(["pmset", "-g"], capture_output=True, text=True).stdout
+    adp = subprocess.run(["pmset", "-g", "adapter"], capture_output=True, text=True).stdout
+    pct = re.search(r"(\d+)%", out)
     return {
+        "adapter_w": next((int(l.split("=")[1].strip().rstrip("W")) for l in adp.splitlines()
+                           if l.strip().startswith("Wattage")), None),
+        "charge_pct": int(pct[1]) if pct else None,
         "ac": "AC Power" in out,
         "batt_line": out.strip().splitlines()[-1].strip() if out.strip() else "",
         "lowpowermode": next((l.split()[-1] for l in lpm.splitlines() if "lowpowermode" in l), "?"),

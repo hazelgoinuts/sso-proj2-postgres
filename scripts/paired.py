@@ -20,5 +20,15 @@ for name, spec in specs[1:]:
         q = [fn[m](g[k]) / fn[m](base[k]) - 1 for k in reps]
         cells.append(f"{statistics.median(q):+.1%} ({min(q):+.1%}..{max(q):+.1%})")
     lines.append("| " + " | ".join(cells) + " |")
+groups = [(name, {r["rep"]: r for r in group(rows, spec)}) for name, spec in specs[1:]]
+lines += ["", f"Per round: TPS ratio vs {specs[0][0]} (in parentheses: that config's server cores)", "",
+          "| round | start | " + specs[0][0] + " TPS | " + specs[0][0] + " srv_cores | "
+          + " | ".join(n for n, _ in groups) + " |", "|---" * (4 + len(groups)) + "|"]
+for k in sorted(base):
+    b = base[k]
+    cells = [str(k), b["started"][11:16], f"{b['tps']:.0f}", f"{fn['srv_cores'](b):.2f}"]
+    for _, g in groups:
+        cells.append(f"{g[k]['tps'] / b['tps'] - 1:+.1%} ({fn['srv_cores'](g[k]):.2f})" if k in g else "–")
+    lines.append("| " + " | ".join(cells) + " |")
 out = "\n".join(lines); print(out)
 if a.out: open(a.out, "a").write(out + "\n\n")

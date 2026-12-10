@@ -20,6 +20,9 @@ B = os.path.join(ROOT, "build")
 PORT = 55432
 SOCK = "/tmp"
 ENV = dict(os.environ, LC_ALL="C", LANG="C")
+# Data directories live under a name ending in .noindex so Spotlight does not index
+# the 1.4 GB clone each run creates (it did index build/pgdata: 14k entries in mdfind).
+PGDATA = os.path.join(B, "pgdata.noindex")
 
 
 def sh(cmd, **kw):
@@ -43,6 +46,33 @@ def power_state():
         "batt_line": out.strip().splitlines()[-1].strip() if out.strip() else "",
         "lowpowermode": next((l.split()[-1] for l in lpm.splitlines() if "lowpowermode" in l), "?"),
     }
+
+
+def ps_times():
+    """CPU seconds of every process (ps sees all users' processes without root)."""
+    out = subprocess.run(["ps", "-A", "-o", "pid=,time=,comm="], capture_output=True, text=True).stdout
+    res = {}
+    for line in out.splitlines():
+        f = line.split(None, 2)
+        if len(f) < 3:
+            continue
+        secs = 0.0
+        for part in f[1].replace("-", ":").split(":"):
+            secs = secs * 60 + float(part)
+        res[int(f[0])] = (secs, os.path.basename(f[2]))
+    return res
+
+
+def background(a, b, exclude, window):
+    """CPU used during the window by processes other than the server and pgbench."""
+    per = Counter()
+    for pid, (t1, comm) in b.items():
+        if pid in exclude:
+            continue
+        per[comm] += t1 - a.get(pid, (0.0, comm))[0]
+    tot = sum(v for v in per.values() if v > 0)
+    return dict(bg_cores=tot / window,
+                bg_top=[(c, round(v / window, 3)) for c, v in per.most_common(5)])
 
 
 def server_pids(datadir):
@@ -79,7 +109,7 @@ def main():
     ap.add_argument("--variant", required=True)
     ap.add_argument("--conf", default="default")
     ap.add_argument("--workload", choices=["tpcb", "select"], default="tpcb")
-    ap.add_argument("--pristine", default=os.path.join(B, "pgdata", "pristine"))
+    ap.add_argument("--pristine", default=os.path.join(PGDATA, "pristine"))
     ap.add_argument("-c", "--clients", type=int, default=8)
     ap.add_argument("-j", "--threads", type=int, default=0, help="pgbench threads (default: clients, max 4)")
     ap.add_argument("-T", "--seconds", type=int, default=30)
@@ -102,7 +132,7 @@ def main():
     outdir = os.path.join(a.out, a.tag)
     os.makedirs(outdir, exist_ok=True)
 
-    work = tempfile.mkdtemp(prefix="pgrun_", dir=os.path.join(B, "pgdata"))
+    work = tempfile.mkdtemp(prefix="pgrun_", dir=PGDATA)
     data = os.path.join(work, "data")
     sh(["cp", "-c", "-R", a.pristine, data])  # APFS clone
     with open(os.path.join(data, "postgresql.conf"), "a") as f:
@@ -145,6 +175,7 @@ def main():
             snaps["t0"] = time.time()
             snaps["a"] = counters(pids)
             snaps["ca"] = counters([snaps["client_pid"]])  # pgbench itself, same window
+            snaps["psa"] = ps_times()
             snaps["pids"] = pids
             if a.sample_backend:
                 # pick one pgbench backend (not the wait-event poller's session)
@@ -160,6 +191,7 @@ def main():
             snaps["t1"] = time.time()
             snaps["b"] = counters(pids)
             snaps["cb"] = counters([snaps["client_pid"]])
+            snaps["psb"] = ps_times()
 
         th = threading.Thread(target=sampler)
         waits = None
@@ -261,6 +293,8 @@ def main():
         ),
         client=dict(cd, **core_split(cd), threads=threads),
         checkpoints_in_window=ckpt,
+        **background(snaps["psa"], snaps["psb"],
+                     set(snaps["pids"]) | {snaps["client_pid"], os.getpid()}, win),
         waits=wait_counts,
         power_before=pstate_before, power_after=pstate_after,
         started=time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t_start)),
@@ -281,12 +315,15 @@ def main():
     shutil.rmtree(work)
     print(json.dumps(dict(run=run_id, tps=round(res["tps"], 1), p95_ms=res["lat_ms"]["p95"],
                           ipc=res["derived"]["ipc"], instr_per_tx=res["derived"]["instr_per_tx"],
-                          ac=pstate_before["ac"])))
+                          ac=pstate_before["ac"], bg_cores=round(res["bg_cores"], 3))))
 
 
 if __name__ == "__main__":
     import atexit, glob
+    old = os.path.join(B, "pgdata")
+    if os.path.isdir(old) and not os.path.exists(PGDATA):
+        os.rename(old, PGDATA)  # one-time move; only one bench.py runs at a time
     # remove clones left behind by a failed run (successful runs delete their own)
     atexit.register(lambda: [shutil.rmtree(d, ignore_errors=True)
-                             for d in glob.glob(os.path.join(B, "pgdata", "pgrun_*"))])
+                             for d in glob.glob(os.path.join(PGDATA, "pgrun_*"))])
     main()

@@ -10,6 +10,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/scripts/guard.sh"
 TAG="${1:?tag}"; REPS="${REPS:-5}"; FROM_BLOCK="${FROM_BLOCK:-1}"; FROM_REP="${FROM_REP:-1}"; NB=0
+BG_START=0.5   # cores; wait for a quiet machine before the first run (max 10 min)
+BG_VOID=1.0    # cores; a round with any run above this is voided and rerun once (results/CRITERIA.md)
+python3 "$ROOT/scripts/bgload.py" wait "$BG_START" 600
 B() { guard; python3 "$ROOT/scripts/bench.py" --tag "$TAG" "$@" | cut -c1-150; guard; }
 
 # spec = variant:conf:protocol
@@ -18,9 +21,16 @@ block() {  # block <workload> <clients> <seconds> <spec...>
   NB=$((NB+1)); [ "$NB" -lt "$FROM_BLOCK" ] && return 0
   local r0=1; [ "$NB" -eq "$FROM_BLOCK" ] && r0=$FROM_REP
   for r in $(seq "$r0" "$REPS"); do
-    for spec in "$@"; do
-      IFS=: read -r v conf proto <<< "$spec"
-      B --variant "$v" --conf "$conf" -M "$proto" --workload "$wl" -c "$c" -T "$t" --warmup 5 --rep "$r"
+    for attempt in 1 2; do
+      local since; since=$(date +%Y-%m-%dT%H:%M:%S)
+      for spec in "$@"; do
+        IFS=: read -r v conf proto <<< "$spec"
+        B --variant "$v" --conf "$conf" -M "$proto" --workload "$wl" -c "$c" -T "$t" --warmup 5 --rep "$r"
+      done
+      # second attempt is kept even if loaded (it stays flagged by its bg_cores)
+      [ "$attempt" = 2 ] && break
+      python3 "$ROOT/scripts/bgload.py" void "$TAG" "$since" "$BG_VOID" && break
+      echo "round $r of block $NB rerun because of background load"
     done
   done
 }

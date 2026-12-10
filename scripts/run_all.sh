@@ -11,6 +11,7 @@ cd "$ROOT"
 caffeinate -dimsu -w $$ &   # keep the Mac fully awake for the whole run
 TAG="${1:-formal-$(date +%m%d%H%M)}"
 
+mkdir -p third_party   # empty in a fresh clone (the tarball is not tracked)
 test -f third_party/postgresql-18.7.tar.bz2 || curl -fsSL -o third_party/postgresql-18.7.tar.bz2 \
   https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2
 mkdir -p build && clang -O2 -o build/pidctr tools/pidctr.c
